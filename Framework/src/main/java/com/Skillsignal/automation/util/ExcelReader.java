@@ -35,7 +35,28 @@ public class ExcelReader {
     }
 
     private Workbook getWorkBook(String excelFilePath) throws IOException, InvalidFormatException {
-        return WorkbookFactory.create(new File(excelFilePath));
+        File file = new File(excelFilePath);
+        if (!file.exists()) {
+            file = resolveLocalExcel();
+        }
+        if (!file.exists()) {
+            throw new IOException("Excel test data not found. Last path tried: " + file.getAbsolutePath());
+        }
+        return WorkbookFactory.create(file);
+    }
+
+    private File resolveLocalExcel() {
+        String dir = System.getProperty("user.dir");
+        File[] candidates = {
+                new File(dir, "testdata/Testdata.xlsx"),
+                new File(dir, "Framework/testdata/Testdata.xlsx")
+        };
+        for (File candidate : candidates) {
+            if (candidate.exists()) {
+                return candidate;
+            }
+        }
+        return candidates[0];
     }
 
     private List<Map<String, String>> readSheet(Sheet sheet) {

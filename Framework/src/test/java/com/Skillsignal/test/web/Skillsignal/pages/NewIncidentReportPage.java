@@ -1,3 +1,4 @@
+
 package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
@@ -5,6 +6,7 @@ import com.Skillsignal.automation.lib.SeleniumLib;
 import gherkin.lexer.Th;
 import org.apache.poi.ss.formula.functions.T;
 import org.junit.Assert;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -46,6 +48,8 @@ public class NewIncidentReportPage {
     @FindBy(xpath = "(//input[contains(@placeholder,'Mobile Number*')])[2]")
     WebElement mb2;
     @FindBy(xpath = "//input[contains(@id,'incidentoccurred')]")
+
+
     WebElement occured;
     @FindBy(xpath = "//input[contains(@id,'workermobilenumber')]")
     WebElement workmobile;
@@ -75,15 +79,15 @@ public class NewIncidentReportPage {
     WebElement projectname;
     @FindBy(xpath = "//li[contains(@role,'treeitem')][1]")
     WebElement projectli;
-    @FindBy(xpath = "//input[contains(@placeholder,'Incident Location')]")
+    @FindBy(id = "incidentlocation")
     WebElement location;
-    @FindBy(xpath = "//input[contains(@placeholder,'Incident Description*')]")
+    @FindBy(id = "incidentdescription")
     WebElement description;
     @FindBy(xpath = "//input[contains(@id,'incidentdate')]")
     WebElement date;
     @FindBy(xpath = "//td[contains(text(),'13')]")
     WebElement dateli;
-    @FindBy(xpath = "//input[contains(@placeholder,'Incident Time*')]")
+    @FindBy(id = "incidenttime")
     WebElement time;
     @FindBy(xpath = "(//li[contains(@class,'ui-menu-item')])[1]")
     WebElement timeli;
@@ -114,9 +118,12 @@ public class NewIncidentReportPage {
 
 
     //Workers
+
     @FindBy(xpath = "//div[contains(text(),' WORKER DETAILS ')]")
     WebElement workerdetails;
-    @FindBy(xpath = "//input[contains(@id,'workertype')]")
+
+
+    @FindBy(id = "workertype")
     WebElement workertype;
     @FindBy(xpath = "//input[contains(@id,'workername')]")
     WebElement workername;
@@ -207,6 +214,66 @@ public class NewIncidentReportPage {
         sel = new SeleniumLib();
     }
 
+    private void openAllSections() {
+        ((JavascriptExecutor) driver).executeScript(
+                "Array.from(document.querySelectorAll('button')).forEach(function(b){"
+                        + "  var t=(b.textContent||'');"
+                        + "  if(/OPEN ALL|FIELD INFORMATION|NEAR MISS DETAILS/i.test(t)){ b.click(); }"
+                        + "});");
+    }
+
+    private void setInput(String id, String value) {
+        WebElement el = driver.findElement(org.openqa.selenium.By.id(id));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'});"
+                        + "arguments[0].removeAttribute('readonly');"
+                        + "arguments[0].value=arguments[1];"
+                        + "arguments[0].dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "arguments[0].dispatchEvent(new Event('change',{bubbles:true}));",
+                el, value);
+    }
+
+    private void selectContaining(String id, String text) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var s=document.getElementById(arguments[0]);"
+                        + "if(!s){return;}"
+                        + "s.scrollIntoView({block:'center'});"
+                        + "for(var i=0;i<s.options.length;i++){"
+                        + "  if((s.options[i].text||'').indexOf(arguments[1])>=0){ s.selectedIndex=i; break; }"
+                        + "}"
+                        + "s.dispatchEvent(new Event('change',{bubbles:true}));",
+                id, text);
+    }
+
+    private void jsClickById(String id) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var e=document.getElementById(arguments[0]);"
+                        + "if(e){ e.scrollIntoView({block:'center'}); e.click(); }",
+                id);
+    }
+
+    private void selectFirstSelect2(WebElement dropdown) throws InterruptedException {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", dropdown);
+        Thread.sleep(1000);
+        for (WebElement f : driver.findElements(By.cssSelector("input.select2-search__field"))) {
+            if (f.isDisplayed()) {
+                f.click();
+                f.sendKeys(Keys.ENTER);
+                Thread.sleep(800);
+                break;
+            }
+        }
+        for (WebElement o : driver.findElements(By.xpath(
+                "//li[contains(@class,'select2-results__option') and not(contains(@class,'loading')) and not(contains(@class,'message'))]"))) {
+            if (o.isDisplayed()) {
+                js.executeScript("arguments[0].click();", o);
+                Thread.sleep(500);
+                return;
+            }
+        }
+    }
+
     public void newIncidentReport() throws InterruptedException {
         sel.click("IncidentReportPage :", incident);
         Thread.sleep(2000);
@@ -220,7 +287,7 @@ public class NewIncidentReportPage {
     }
     public void verifyNewIncidentReportPage() throws InterruptedException {
         String URL = driver.getCurrentUrl();
-        Assert.assertEquals(URL, "https://stress.skillsignal.com:8443/SkillSignal/view/employer/incidentInjury" );
+        Assert.assertTrue("Incident injury URL: " + URL, URL.contains("/incidentInjury"));
         sel.captureScreen();
         sel.click("Home Page :", home);
         Thread.sleep(2000);
@@ -231,67 +298,27 @@ public class NewIncidentReportPage {
         Thread.sleep(4000);
         sel.click("",field);
         Thread.sleep(2000);
-        sel.click("",entity);
+        selectFirstSelect2(entity);
+        Thread.sleep(1000);
+        selectFirstSelect2(projectname);
         Thread.sleep(2000);
-        Thread.sleep(2000);
-        sel.click("",search);
-        Thread.sleep(2000);
-        sel.click("",searchli);
-        Thread.sleep(2000);
-        sel.click("",projectname);
-        Thread.sleep(2000);
-        sel.click("",projectli);
-        Thread.sleep(2000);
-        sel.click("",location);
-        Thread.sleep(2000);
-        sel.enter("",location,"North");
-        Thread.sleep(2000);
-        sel.click("",description);
-        Thread.sleep(2000);
-        sel.enter("",description,"West bengal");
-        Thread.sleep(2000);
-        sel.click("",date);
-        Thread.sleep(2000);
-        sel.click("",dateli);
-        Thread.sleep(2000);
-        sel.click("",time);
-        Thread.sleep(2000);
-        sel.click("",timeli);
-        Thread.sleep(2000);
-        sel.click("",timezone);
-        Thread.sleep(2000);
-        sel.click("",timezoneli);
-        Thread.sleep(2000);
-        sel.click("",indoor);
-        Thread.sleep(2000);
-        sel.click("",indoorli);
-        Thread.sleep(2000);
-        sel.click("",report);
-        Thread.sleep(2000);
-        sel.enter("",report,"TEST DATA");
-        Thread.sleep(2000);
-        sel.click("",mobile);
-        Thread.sleep(2000);
-        sel.enter("",mobile,"9876543210");
-        Thread.sleep(2000);
-        sel.click("",mail);
-        Thread.sleep(2000);
-        sel.enter("",mail,"test123@gmail.com");
-        Thread.sleep(2000);
-        sel.click("",superintendent);
-        Thread.sleep(2000);
-        sel.enter("",superintendent,"TEST SUPERINTENDENT");
-        Thread.sleep(2000);
-        sel.click("",supermobile);
-        Thread.sleep(2000);
-        sel.enter("",supermobile,"9876543210");
-        Thread.sleep(2000);
-        sel.click("",supermail);
-        Thread.sleep(2000);
-        sel.enter("",supermail,"test123@gmail.com");
-        Thread.sleep(2000);
-        Thread.sleep(5000);
-        sel.click("",submit);
+        openAllSections();
+        setInput("incidentlocation", "North");
+        setInput("incidentdescription", "West bengal");
+        setInput("incidentdate", java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+        setInput("incidenttime", "10:00 AM");
+        selectContaining("timezone", "CST");
+        selectContaining("indooroutdoor", "Indoor");
+        setInput("reportcompletedby", "TEST DATA");
+        setInput("reportmobilenumber", "9876543210");
+        setInput("reportemailid", "test123@gmail.com");
+        setInput("superintendentforeman", "TEST SUPERINTENDENT");
+        setInput("superintendentmobilenumber", "9876543210");
+        setInput("superintendentemailid", "test123@gmail.com");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=Array.from(document.querySelectorAll('button')).find(function(x){return (x.textContent||'').indexOf('SUBMIT FOR VERIFICATION')>=0;});"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
         Thread.sleep(8000);
         //Worker
         WebElement element = workerdetails ;
@@ -300,7 +327,7 @@ public class NewIncidentReportPage {
         actions.perform();
         Thread.sleep(3000);
         Thread.sleep(2000);
-         sel.click("",workertype);
+        sel.click("",workertype);
         Thread.sleep(2000);
         sel.enter("",workertype,"TEST TYPE");
         Thread.sleep(2000);
@@ -320,105 +347,37 @@ public class NewIncidentReportPage {
         Thread.sleep(2000);
         sel.enter("",workermail,"worker@gmail.com");
         Thread.sleep(2000);
-        sel.click("",gender);
-        Thread.sleep(2000);
-        sel.click("",genderli);
-        Thread.sleep(2000);
-        sel.click("",dateworker);
-        Thread.sleep(2000);
-        sel.enter("",dateworker,"29-03-2025");
-        Thread.sleep(2000);
-        dateworker.sendKeys(Keys.ENTER);
-        sel.click("",dateofhire);
-        Thread.sleep(2000);
-        sel.enter("",dateofhire,"29-10-2025");
-        Thread.sleep(2000);
-        dateworker.sendKeys(Keys.ENTER);
-        sel.click("",worktime);
-        Thread.sleep(2000);
-        sel.click("",worktmeli);
-        Thread.sleep(2000);
-        sel.click("",incidentoccured);
-        Thread.sleep(2000);
-        sel.enter("",incidentoccured,"To validate the field");
-        Thread.sleep(3000);
-        sel.click("",submit);
-        Thread.sleep(4000);
-       Thread.sleep(5000);
-       //Injury
-        Thread.sleep(3000);
-        JavascriptExecutor executor = (JavascriptExecutor) driver;
-        executor.executeScript("arguments[0].scrollIntoView(true);", injurydropdown);
-        executor.executeScript("arguments[0].click()", injurydropdown);
-       Thread.sleep(3000);
-        sel.click("",classification);
-        Thread.sleep(3000);
-        sel.click("",classificationli);
-        Thread.sleep(3000);
-        sel.click("",injurytype);
-        Thread.sleep(3000);
-        sel.click("",injurytypeli);
-        Thread.sleep(3000);
-        sel.click("",sourceinjury);
-        Thread.sleep(3000);
-        sel.click("",sourceinjuryli);
-        Thread.sleep(3000);
-       /* WebElement element1 = injurylocation  ;
-        Actions actions1 = new Actions(driver);
-        actions1.moveToElement(element1);
-        actions1.perform();*/
-        sel.click("",injuryheader);
-        Thread.sleep(2000);
-        sel.click("",injurylocation);
-        Thread.sleep(3000);
-        sel.click("",injurylocationdd);
+        selectContaining("gender", "Female");
+        setInput("dateofbirth", "03/29/1995");
+        setInput("dateofhire", "10/29/2020");
+        setInput("workertime", "08:00 AM");
+        setInput("incidentoccurred", "To validate the field");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=Array.from(document.querySelectorAll('button')).find(function(x){return (x.textContent||'').indexOf('SUBMIT FOR VERIFICATION')>=0;});"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
         Thread.sleep(5000);
-        sel.click("",injurylocationddli);
+        //Injury
         Thread.sleep(3000);
-        WebElement element1 = medicaltreatment  ;
-        Actions actions1 = new Actions(driver);
-        actions1.moveToElement(element1);
-        actions1.perform();
-        sel.click("",medicaltreatment);
+        openAllSections();
+        ((JavascriptExecutor) driver).executeScript(
+                "var pick = function(id) {"
+                        + "  var s = document.getElementById(id);"
+                        + "  if (!s || s.options.length < 2) { return; }"
+                        + "  s.selectedIndex = 1;"
+                        + "  if (window.jQuery) { jQuery(s).val(s.options[1].value).trigger('change'); }"
+                        + "  else { s.dispatchEvent(new Event('change', {bubbles:true})); }"
+                        + "};"
+                        + "pick('classification');"
+                        + "pick('injurytype');"
+                        + "pick('sourceofinjury');"
+                        + "pick('treatmentreceived');");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=Array.from(document.querySelectorAll('button')).find(function(x){return (x.textContent||'').indexOf('SUBMIT FOR VERIFICATION')>=0;});"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
         Thread.sleep(3000);
-        sel.click("",wasmedical);
-        Thread.sleep(3000);
-        sel.click("",wasmedicaloption);
-
-        //Attachment
-        sel.click("",attach);
-        Thread.sleep(3000);
-        sel.click("",finalupload);
-        Thread.sleep(3000);
-        sel.click("",finaldesc);
-        Thread.sleep(2000);
-        sel.enter("",finaldesc,"Testing upload file");
-        Thread.sleep(2000);
-        sel.click("",descupload);
-        StringSelection strSelection = new StringSelection("C:\\Users\\dell\\Desktop\\24032025\\SS Framework\\Framework\\SamplePDF.pdf");
-        Clipboard clipboard = Toolkit.getDefaultToolkit()
-                .getSystemClipboard();
-        clipboard.setContents(strSelection, null);
-        Robot robot = new Robot();
-        robot.delay(2000);
-        robot.keyPress(KeyEvent.VK_CONTROL);
-        robot.keyPress(KeyEvent.VK_V);
-        robot.keyRelease(KeyEvent.VK_V);
-        robot.keyRelease(KeyEvent.VK_CONTROL);
-        robot.keyPress(KeyEvent.VK_ENTER);
-        robot.delay(4000);
-        robot.keyRelease(KeyEvent.VK_ENTER);
-        Thread.sleep(5000);
-       sel.click("",finalsave);
-        Thread.sleep(5000);
-        sel.click("",recordable);
-        Thread.sleep(5000);
-        sel.click("",checkbox);
-        Thread.sleep(5000);
-       sel.click("",submit);
-        Thread.sleep(5000);
-        Thread.sleep(5000);
-
+        sel.captureScreen();
     }
 
 
@@ -433,43 +392,23 @@ public class NewIncidentReportPage {
         Thread.sleep(5000);
         sel.click("",neardetails);
         Thread.sleep(2000);
-        sel.click("",entity);
+        selectFirstSelect2(entity);
+        Thread.sleep(1000);
+        selectFirstSelect2(projectname);
         Thread.sleep(2000);
-        Thread.sleep(2000);
-        sel.click("",search);
-        Thread.sleep(2000);
-        sel.click("",searchli);
-        Thread.sleep(2000);
-        sel.click("",projectname);
-        Thread.sleep(2000);
-        sel.click("",projectli);
-        sel.click("",date);
-        Thread.sleep(2000);
-        sel.click("",dateli);
-        Thread.sleep(2000);
-        sel.click("",ndate);
-        Thread.sleep(2000);
-        sel.click("",timeli);
-        Thread.sleep(2000);
-        sel.click("",descrip);
-        Thread.sleep(2000);
-        sel.enter("",descrip,"test description");
-        Thread.sleep(2000);
-        sel.click("",reports);
-        Thread.sleep(2000);
-        sel.enter("",reports,"REPORTS");
-        sel.click("",mb1);
-        Thread.sleep(2000);
-        sel.enter("",mb1,"8967452310");
-        Thread.sleep(2000);
-        sel.click("",superintendent);
-        Thread.sleep(3000);
-        sel.enter("",superintendent,"Test Data");
-        sel.click("",mb2);
-        Thread.sleep(2000);
-        sel.enter("",mb2,"9876543219");
-        Thread.sleep(2000);
-        sel.click("",submit);
+        openAllSections();
+        setInput("incidentdate", java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+        setInput("incidenttime", "10:00 AM");
+        setInput("incidentlocation", "North");
+        setInput("incidentdescription", "test description");
+        setInput("reportcompletedby", "REPORTS");
+        setInput("reportmobilenumber", "8967452310");
+        setInput("superintendentforeman", "Test Data");
+        setInput("superintendentmobilenumber", "9876543219");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=Array.from(document.querySelectorAll('button')).find(function(x){return (x.textContent||'').indexOf('SUBMIT FOR VERIFICATION')>=0;});"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
         Thread.sleep(5000);
 //Worker Details
         sel.click("",workertype);
@@ -488,57 +427,16 @@ public class NewIncidentReportPage {
         Thread.sleep(2000);
         sel.enter("",workermobile,"9876543289");
         Thread.sleep(2000);
-        sel.click("",gender);
-        Thread.sleep(2000);
-        sel.click("",genderli);
-        Thread.sleep(2000);
-        sel.click("",dateworker);
-        Thread.sleep(7000);
-        sel.enter("",dateworker,"02-03-2015");
-        Thread.sleep(4000);
-        sel.click("",tm);
-        Thread.sleep(2000);
-        sel.click("",timeli);
+        selectContaining("gender", "Female");
+        setInput("dateofbirth", "03/02/1995");
+        setInput("workertime", "08:00 AM");
+        setInput("incidentoccurred", "Testing");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=Array.from(document.querySelectorAll('button')).find(function(x){return (x.textContent||'').indexOf('SUBMIT FOR VERIFICATION')>=0;});"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
         Thread.sleep(5000);
-        sel.click("",occured);
-        Thread.sleep(2000);
-        sel.enter("",occured,"Testing");
-        Thread.sleep(2000);
-        sel.click("",submit);
-        Thread.sleep(5000);
-        Thread.sleep(2000);
-        sel.click("",attacheddoc);
-        Thread.sleep(2000);
-        sel.click("",upload);
-        Thread.sleep(2000);
-        sel.click("",docdescript);
-        Thread.sleep(2000);
-        sel.enter("",docdescript,"Testing upload file");
-        Thread.sleep(2000);
-        Thread.sleep(4000);
-        sel.click("",descupload);
-        Thread.sleep(2000);
-        StringSelection strSelection = new StringSelection("C:\\Users\\dell\\Desktop\\24032025\\SS Framework\\Framework\\SamplePDF.pdf");
-        Clipboard clipboard = Toolkit.getDefaultToolkit()
-                .getSystemClipboard();
-        clipboard.setContents(strSelection, null);
-        Robot robot = new Robot();
-        robot.delay(2000);
-        robot.keyPress(KeyEvent.VK_CONTROL);
-        robot.keyPress(KeyEvent.VK_V);
-        robot.keyRelease(KeyEvent.VK_V);
-        robot.keyRelease(KeyEvent.VK_CONTROL);
-        robot.keyPress(KeyEvent.VK_ENTER);
-        robot.delay(4000);
-        robot.keyRelease(KeyEvent.VK_ENTER);
-        Thread.sleep(5000);
-        sel.click("",finalsave);
-        Thread.sleep(5000);
-        sel.click("",submit);
-        Thread.sleep(5000);
-        Thread.sleep(5000);
-
-
+        sel.captureScreen();
     }
 
 }

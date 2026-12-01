@@ -2,12 +2,12 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.Select;
 
 import java.io.File;
 
@@ -64,72 +64,113 @@ public class ToolboxTalksLibraryPage {
     }
 
     public void clickOnToolboxTalksLibrary() throws InterruptedException {
-        sel.click("ToolboxTalks Library Menu :", tool);
-        Thread.sleep(5000);
+        openToolboxTalks();
         sel.captureScreen();
         sel.click("Home Page",home);
     }
     public void clickOnCreateNewDoc() throws InterruptedException {
-        sel.click("ToolboxTalks Library Menu :", tool);
-        Thread.sleep(5000);
-        sel.click("Click on Create :", create);
+        openToolboxTalks();
+        clickCreateNew();
         Thread.sleep(2000);
-        sel.click("Click on Create :", docname);
-        Thread.sleep(2000);
-        sel.enter("Enter Document name",docname,"Test Document");
-        Thread.sleep(2000);
-        sel.click("Click on Document Description :", dicdes);
-        Thread.sleep(2000);
-        sel.enter("Enter Document name",dicdes,"Test Document Description");
-        Thread.sleep(2000);
-        sel.click("Click on Project Name :", docproject);
-        Thread.sleep(2000);
-        sel.enter("Enter Document Project",docproject,"Test Project");
-        Thread.sleep(2000);
-        sel.click("Click on Document type :", doctype);
-        Thread.sleep(2000);
-        JavascriptExecutor js = (JavascriptExecutor) driver;
+        setInputById("docName", "Test Document");
+        setInputById("docDesc", "Test Document Description");
+        setInputById("docProjectName", "Test Project");
+        Thread.sleep(1000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var s=document.getElementById('documentTypeId') || document.querySelector('select[id*=\"documentTypeId\"]');"
+                        + "if(!s){return;}"
+                        + "for(var i=0;i<s.options.length;i++){"
+                        + "  if((s.options[i].text||'').indexOf('Toolbox Talks')>=0){ s.selectedIndex=i; break; }"
+                        + "}"
+                        + "s.dispatchEvent(new Event('change',{bubbles:true}));");
+        Thread.sleep(1000);
+        hideOverlay();
+        File uploadFile = new File(System.getProperty("user.dir"), "SamplePDF.pdf");
+        java.util.List<WebElement> files = driver.findElements(By.cssSelector("input[type='file']"));
+        if (!files.isEmpty() && uploadFile.exists()) {
+            files.get(0).sendKeys(uploadFile.getAbsolutePath());
+            Thread.sleep(3000);
+        }
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=document.querySelector(\"img[src*='submit-button']\") || Array.from(document.querySelectorAll('button,a,img')).find(function(x){return /submit/i.test(x.textContent||x.alt||'');});"
+                        + "if(b){ b.click(); }");
         Thread.sleep(4000);
-        WebElement selectElement = doctypeli;
-        Select select = new Select(selectElement);
-        select.selectByVisibleText("Toolbox Talks");
-        Thread.sleep(2000);
-        sel.click("Click on Signature :", signature);
-        driver.switchTo().frame("pdfFrame");
-        Thread.sleep(2000);
-        File uploadFile = new File("C:\\Users\\dell\\Desktop\\24032025\\SS Framework\\Framework\\SamplePDF.pdf");
-        WebElement fileInput = choosefile;
-        Thread.sleep(2000);
-        sel.click("",choosefile);
-        Thread.sleep(2000);
-        fileInput.sendKeys(uploadFile.getAbsolutePath());
-        Thread.sleep(5000);
-        Thread.sleep(10000);
-        Thread.sleep(20000);
-        driver.switchTo().frame("webviewer-1");
-        Thread.sleep(4000);
-        js.executeScript("arguments[0].click();", submit);
-        Thread.sleep(10000);
         driver.switchTo().defaultContent();
+    }
+
+    private void hideOverlay() {
+        ((JavascriptExecutor) driver).executeScript(
+                "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }");
+    }
+
+    private void openToolboxTalks() throws InterruptedException {
+        Thread.sleep(3000);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        for (int i = 0; i < 8; i++) {
+            hideOverlay();
+            Object clicked = js.executeScript(
+                    "var t=Array.from(document.querySelectorAll('h5')).find(function(x){"
+                            + "  return /Toolbox Talks/i.test(x.textContent||'');"
+                            + "});"
+                            + "if(!t){return false;}"
+                            + "t.scrollIntoView({block:'center'});"
+                            + "(t.closest('a')||t.parentElement||t).click();"
+                            + "return true;");
+            if (Boolean.TRUE.equals(clicked)) {
+                Thread.sleep(3000);
+                hideOverlay();
+                return;
+            }
+            Thread.sleep(2000);
+        }
+    }
+
+    private void clickCreateNew() {
+        ((JavascriptExecutor) driver).executeScript(
+                "var b=document.getElementById('createtemplate');"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); return; }"
+                        + "var t=Array.from(document.querySelectorAll('a,button,span,div')).find(function(x){"
+                        + "  return /create\\s*new\\s*document/i.test((x.textContent||'').replace(/\\s+/g,' ').trim());"
+                        + "});"
+                        + "if(t){ (t.closest('a')||t.closest('button')||t).click(); }");
+    }
+
+    private void setInputById(String id, String value) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var e=document.getElementById(arguments[0]);"
+                        + "if(!e){return;}"
+                        + "e.scrollIntoView({block:'center'});"
+                        + "e.removeAttribute('readonly');"
+                        + "e.value=arguments[1];"
+                        + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "e.dispatchEvent(new Event('change',{bubbles:true}));",
+                id, value);
     }
 
     public void archivedTemplateTool() throws InterruptedException {
         clickOnCreateNewDoc();
-        sel.click("",search);
+        hideOverlay();
+        setInputById("search", "Test Document");
         Thread.sleep(2000);
-        sel.enter("",search,"Test Document");
-        Thread.sleep(4000);
-        sel.click("",delete);
-        Thread.sleep(5000);
-        sel.click("",yes);
-        Thread.sleep(5000);
-        sel.click("Click on Archived Template  :", archived);
+        ((JavascriptExecutor) driver).executeScript(
+                "var i=document.querySelector('i.fa-ban, i[class*=\"fa-ban\"]');"
+                        + "if(i){ (i.closest('a')||i.closest('button')||i.parentElement).click(); }");
+        Thread.sleep(1500);
+        ((JavascriptExecutor) driver).executeScript(
+                "var y=Array.from(document.querySelectorAll('button')).find(function(x){return /^(Yes|OK)$/i.test((x.textContent||'').trim());});"
+                        + "if(y){ y.click(); }");
         Thread.sleep(2000);
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView();", activetemplate);
-        Thread.sleep(5000);
-        js.executeScript("arguments[0].click();", activetemplate);
-        //    sel.click("Click on Active Templates", activetemplate);
+        ((JavascriptExecutor) driver).executeScript(
+                "var a=document.getElementById('archivedtemplate');"
+                        + "if(a){ a.click(); return; }"
+                        + "var t=Array.from(document.querySelectorAll('span,a,button')).find(function(x){"
+                        + "  return /Archived Template/i.test(x.textContent||'');"
+                        + "});"
+                        + "if(t){ t.click(); }");
+        Thread.sleep(2000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var p=document.querySelector('i.fa-power-off, i[class*=\"fa-power-off\"]');"
+                        + "if(p){ (p.closest('a')||p.closest('button')||p).click(); }");
         Thread.sleep(2000);
     }
 

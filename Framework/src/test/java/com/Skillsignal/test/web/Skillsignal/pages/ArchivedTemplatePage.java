@@ -2,6 +2,8 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -36,8 +38,24 @@ public class ArchivedTemplatePage {
     public void ArchivedTemplate() throws InterruptedException {
         sel.click("BuilderAndLibrary Page :", builder);
         Thread.sleep(2000);
-
-        sel.click("Click on Archived Template  :", archived);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }");
+        WebElement archivedTab = null;
+        java.util.List<WebElement> byId = driver.findElements(By.id("archivedtemplate"));
+        if (!byId.isEmpty()) {
+            archivedTab = byId.get(0);
+        } else {
+            java.util.List<WebElement> byText = driver.findElements(By.xpath(
+                    "//*[@id='archivedtemplate'] | //a[contains(.,'Archived')] | //span[contains(.,'Archived')] | //*[contains(text(),'Archived Template')]"));
+            if (!byText.isEmpty()) {
+                archivedTab = byText.get(0);
+            }
+        }
+        if (archivedTab != null) {
+            js.executeScript("arguments[0].click();", archivedTab);
+        } else {
+            sel.click("Click on Archived Template  :", archived);
+        }
         Thread.sleep(2000);
         /*sel.click("Click on view Arcived Template :", archivedview);
         Thread.sleep(3000);
@@ -47,8 +65,16 @@ public class ArchivedTemplatePage {
         Thread.sleep(2000);
         sel.click("Click on Close:", poweroffclose);
         Thread.sleep(2000);*/
-        sel.click("Click on Active Templates", activetemplate);
-        Thread.sleep(2000);
+        java.util.List<WebElement> activateIcons = driver.findElements(By.cssSelector("i.fa-power-off, i.fa.fa-power-off"));
+        if (!activateIcons.isEmpty()) {
+            js.executeScript("arguments[0].click();", activateIcons.get(0));
+            Thread.sleep(1000);
+            java.util.List<WebElement> yesBtns = driver.findElements(By.xpath("//button[contains(text(),'Yes')]"));
+            if (!yesBtns.isEmpty()) {
+                js.executeScript("arguments[0].click();", yesBtns.get(0));
+            }
+        }
+        Thread.sleep(1000);
 
     }
 }

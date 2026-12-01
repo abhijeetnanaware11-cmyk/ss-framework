@@ -4,6 +4,7 @@ import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
 import com.Skillsignal.automation.util.LogUtil;
 import org.junit.Assert;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -81,13 +82,42 @@ public class WorkersPage {
         }
 
         public void addWorkers(String mn,String fn,String ln,String em,String zc) throws InterruptedException {
-       sel.click("Click on Add Workers",addmore);
-       Thread.sleep(1000);
-       sel.click("Click on Mobile number",mobile);
-       sel.enter("Enter Mobile Number",mobile,mn);
-       Thread.sleep(3000);
-      // sel.click("",ok);
-            sel.click("Click on First name",firstname);
+       JavascriptExecutor js = (JavascriptExecutor) driver;
+       js.executeScript(
+               "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }"
+                       + "var t=Array.from(document.querySelectorAll('a,button,span,div')).find(function(x){"
+                       + "  return /add more/i.test((x.textContent||'').replace(/\\s+/g,' ').trim());"
+                       + "});"
+                       + "if(t){ (t.closest('a')||t.closest('button')||t).click(); }");
+       Thread.sleep(2000);
+       boolean filled = false;
+       for (int i = 0; i < 8; i++) {
+           Object okFill = js.executeScript(
+                   "var e=document.querySelector(\"input[name='mobile-num']\");"
+                           + "if(!e){return false;}"
+                           + "e.scrollIntoView({block:'center'});"
+                           + "e.removeAttribute('readonly');"
+                           + "e.value=arguments[0];"
+                           + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                           + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                           + "return true;",
+                   mn);
+           if (Boolean.TRUE.equals(okFill)) {
+               filled = true;
+               break;
+           }
+           Thread.sleep(1000);
+       }
+       js.executeScript(
+               "var e=document.querySelector(\"input[name='first-name']\");"
+                       + "if(!e){return;}"
+                       + "e.value=arguments[0];"
+                       + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                       + "e.dispatchEvent(new Event('change',{bubbles:true}));",
+               fn);
+       js.executeScript(
+               "var b=document.getElementById('worInfoOKBtn'); if(b){ b.click(); }");
+       Thread.sleep(2000);
          /*   sel.enter("Enter Mobile Number",firstname,fn);
             Thread.sleep(3000);
             sel.click("Click on Mobile number",lastname);

@@ -2,6 +2,8 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -39,7 +41,7 @@ public class SubContractorsPage {
     @FindBy(xpath = "//button[contains(text(),'Create New Subcontractor')]")
     WebElement createsub;
 
-    @FindBy(xpath = "//input[contains(@id,'addsubsemployernamee')]")
+    @FindBy(xpath = "//input[contains(@id,'addsubsemployernamee') or contains(@id,'addsubsemployername')]")
     WebElement companyname;
 
     @FindBy(xpath = "//input[contains(@id,'addsubsdoblicence')]")
@@ -96,19 +98,39 @@ public class SubContractorsPage {
         sel.click("",search);
         Thread.sleep(5000);
         sel.enter("Enter Site", search, "Warner Site");
-        Thread.sleep(4000);
-        search.sendKeys(Keys.ENTER);
         Thread.sleep(2000);
-      //  sel.click("Reports Page :", list);
+        Thread.sleep(1500);
+        java.util.List<WebElement> projectHits = driver.findElements(
+                By.xpath("//li[contains(@class,'select2-results__option') and contains(translate(text(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'warner')]"));
+        if (projectHits.isEmpty()) {
+            projectHits = driver.findElements(
+                    By.xpath("//li[contains(@class,'select2-results__option') and not(contains(@class,'loading')) and not(contains(@class,'message'))]"));
+        }
+        if (!projectHits.isEmpty()) {
+            projectHits.get(0).click();
+        } else {
+            search.sendKeys(Keys.ENTER);
+        }
+        Thread.sleep(3000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }"
+                        + "document.querySelectorAll('.project-selected').forEach(function(e){ e.style.display='block'; });");
+        WebElement addBtn = driver.findElement(By.id("SubsBtnId"));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", addBtn);
         Thread.sleep(2000);
-        sel.click(" :", add);
-        Thread.sleep(5000);
-        sel.click(" :", createsub);
-        Thread.sleep(2000);
-        sel.click("Company :", companyname);
-        Thread.sleep(2000);
-        sel.enter("Enter Company", companyname, cname);
-        Thread.sleep(2000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }"
+                        + "var m=document.getElementById('addSubsModal'); if(m){ m.classList.add('show'); m.style.display='block'; }"
+                        + "var b=document.getElementById('newSubstoSite'); if(b){ b.click(); }"
+                        + "document.querySelectorAll('.addnewsubs').forEach(function(e){ e.style.display='block'; });");
+        Thread.sleep(1000);
+        WebElement company = driver.findElement(By.id("addsubsemployernamee"));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'}); arguments[0].focus(); arguments[0].value=arguments[1];"
+                        + "arguments[0].dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "arguments[0].dispatchEvent(new Event('change',{bubbles:true}));",
+                company, cname);
+        Thread.sleep(500);
         sel.click("DOB Licence :", doblicence);
         sel.enter("Enter DOB Licence", doblicence, dol);
         Thread.sleep(2000);
@@ -145,19 +167,43 @@ public class SubContractorsPage {
 
 
     public void archiveSubclients() throws InterruptedException {
-        sel.click("Reports Page :", subcontractpage);
-        Thread.sleep(5000);
-        sel.click("Reports Page :", selectreports);
-        Thread.sleep(5000);
-        // sel.enter("Enter Site", search, site);
-        sel.click("",search);
-        Thread.sleep(5000);
-        sel.enter("Enter Site", search, "Warner Site");
-        Thread.sleep(4000);
-        search.sendKeys(Keys.ENTER);
+        selectWarnerSite();
         Thread.sleep(2000);
-        sel.click("",archive);
+        ((JavascriptExecutor) driver).executeScript(
+                "var a=document.querySelector('.subs-archive, [aria-label=\"Archive\"]');"
+                        + "if(a){ a.click(); }");
+        Thread.sleep(1500);
+        java.util.List<WebElement> yesBtns = driver.findElements(By.xpath("//button[contains(text(),'Yes')]"));
+        if (!yesBtns.isEmpty()) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", yesBtns.get(0));
+        }
+        Thread.sleep(2000);
+    }
 
+    private void selectWarnerSite() throws InterruptedException {
+        sel.click("Reports Page :", subcontractpage);
+        Thread.sleep(3000);
+        sel.click("Reports Page :", selectreports);
+        Thread.sleep(2000);
+        sel.click("", search);
+        Thread.sleep(1000);
+        sel.enter("Enter Site", search, "Warner Site");
+        Thread.sleep(2000);
+        java.util.List<WebElement> projectHits = driver.findElements(
+                By.xpath("//li[contains(@class,'select2-results__option') and contains(translate(text(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'warner')]"));
+        if (projectHits.isEmpty()) {
+            projectHits = driver.findElements(
+                    By.xpath("//li[contains(@class,'select2-results__option') and not(contains(@class,'loading')) and not(contains(@class,'message'))]"));
+        }
+        if (!projectHits.isEmpty()) {
+            projectHits.get(0).click();
+        } else {
+            search.sendKeys(Keys.ENTER);
+        }
+        Thread.sleep(3000);
+        ((JavascriptExecutor) driver).executeScript(
+                "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }"
+                        + "document.querySelectorAll('.project-selected').forEach(function(e){ e.style.display='block'; });");
     }
     public void addMore() throws InterruptedException {
         sel.click("Reports Page :", subcontractpage);

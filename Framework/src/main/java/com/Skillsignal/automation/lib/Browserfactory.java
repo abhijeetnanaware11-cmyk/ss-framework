@@ -25,8 +25,7 @@ public class Browserfactory {
             options.addArguments("--remote-allow-origins=*");
             options.addArguments("--disable-gpu");
             options.addArguments("--force-device-scale-factor=1");
-            // WebDriverManager.chromedriver().forceDownload().setup();
-            System.setProperty("webdriver.chrome.driver", "C:\\Users\\HP\\Downloads\\chromedriver.exe");
+            WebDriverManager.chromedriver().clearResolutionCache().setup();
             driver = new ChromeDriver(options);
         } else if (config.getBrowser().equalsIgnoreCase("firefox")) {
             WebDriverManager.firefoxdriver().setup();

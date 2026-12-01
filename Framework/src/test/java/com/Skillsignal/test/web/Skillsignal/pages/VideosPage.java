@@ -125,7 +125,7 @@ public class VideosPage {
         Thread.sleep(2000);
         sel.enter("",textarea,"Test");
         Thread.sleep(5000);
-        File uploadFile = new File("C:\\Users\\dell\\Desktop\\24032025\\SS Framework\\Framework\\src\\test\\resources\\sampleVideo.mp4");
+        File uploadFile = new File("C:\\Users\\HP\\Downloads\\SS Framework (1)\\SS Framework\\Framework\\src\\test\\resources\\sampleVideo.mp4");
         WebElement fileInput = choosefile;
         Thread.sleep(2000);
         JavascriptExecutor js = (JavascriptExecutor) driver;
@@ -168,7 +168,7 @@ sel.click("",addvdo);
         sel.click("",addoptionalvideos);
     }
     public void uploadVideo(By locator, String path) {
-        WebElement chooseFile = new WebDriverWait(driver, 20).until(ExpectedConditions.elementToBeClickable(locator));
+        WebElement chooseFile = new WebDriverWait(driver, Duration.ofSeconds(20)).until(ExpectedConditions.elementToBeClickable(locator));
         LocalFileDetector detector = new LocalFileDetector();
         ((RemoteWebElement) chooseFile).setFileDetector(detector);
         chooseFile.sendKeys(path);

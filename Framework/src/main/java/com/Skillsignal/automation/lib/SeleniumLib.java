@@ -47,11 +47,16 @@ public class SeleniumLib extends Browserfactory  {
 
     public void click(String subject, WebElement element) {
         try {
-            if (fluentWaitForClickable(element))
-                element.click();
-            LogUtil.info("SeleniumLib - Click : " + subject + " - " + element.toString());
+            if (fluentWaitForClickable(element)) {
+                try {
+                    element.click();
+                } catch (Exception clickEx) {
+                    ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
+                }
+                LogUtil.info("SeleniumLib - Click : " + subject + " - " + element.toString());
+            }
         } catch (Exception e) {
-            //LogUtil.error(subject, "Error : " + e);
+            LogUtil.error(subject, "Error : " + e);
         }
     }
     public boolean fluentWaitForClickable(WebElement element) {

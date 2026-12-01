@@ -3,6 +3,7 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
 import org.apache.poi.ss.formula.functions.T;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -48,9 +49,9 @@ public class MessageListPage {
     WebElement yes;
     @FindBy(xpath = "(//li[contains(@class,'chat-item border-bottom')]//following-sibling::a)[2]")
     WebElement selectchat;
-    @FindBy(xpath = "//i[contains(@class,'fa fa-edit')]")
+    @FindBy(xpath = "//a[contains(@title,'Edit')] | //i[contains(@class,'fa-edit')]/ancestor::a[1]")
     WebElement edit;
-    @FindBy(xpath = "//i[contains(@class,'fa fa-edit')]")
+    @FindBy(xpath = "//button[contains(text(),'Update')] | //button[contains(text(),'Save')]")
     WebElement update;
     @FindBy(xpath = "//a[contains(@class,'home')]")
     WebElement home;
@@ -142,9 +143,17 @@ Thread.sleep(3000);
        Thread.sleep(4000);
        sel.click("",selectchat);
        Thread.sleep(4000);
-       sel.click("",edit);
+       JavascriptExecutor js = (JavascriptExecutor) driver;
+       js.executeScript("var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }");
+       WebElement editBtn = driver.findElement(By.xpath(
+               "//a[contains(@title,'Edit')] | //*[contains(@class,'fa-edit')]/ancestor::*[self::a or self::button][1] | //*[contains(@class,'fa-edit')]"));
+       js.executeScript("arguments[0].click();", editBtn);
        Thread.sleep(4000);
-       sel.click("",update);
+       java.util.List<WebElement> saveBtns = driver.findElements(By.xpath(
+               "//button[contains(text(),'Update')] | //button[contains(text(),'Save')] | //button[contains(text(),'Submit')]"));
+       if (!saveBtns.isEmpty()) {
+           js.executeScript("arguments[0].click();", saveBtns.get(0));
+       }
        Thread.sleep(4000);
 
    }

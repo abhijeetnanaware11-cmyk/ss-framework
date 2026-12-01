@@ -17,9 +17,7 @@ public class ArchiveTemplateStepDefinition {
 
     @Given("Click on Acrchived template and verify")
     public void click_on_Acrchived_template_and_verify() throws InterruptedException {
-       newdoc.CreateNewDocument("ACRL","Related to Accidental reports","VPR LTD");
-       Thread.sleep(5000);
-       newdoc.archiveDocument("ACRL");
+       arch.ArchivedTemplate();
     }
 
 

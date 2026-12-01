@@ -3,6 +3,7 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
 import com.Skillsignal.automation.util.LogUtil;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -115,12 +116,15 @@ public class ViewDetailsSite {
     public void SiteAndInfo() throws InterruptedException {
         sel.click("Project Site :", projectsite);
         Thread.sleep(3000);
-        sel.click("Particular Site :", particularsite);
-        Thread.sleep(2000);
-        Editbutton();
-        sel.click("Edit :", edit);
-        Thread.sleep(2000);
         JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }");
+        js.executeScript("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", particularsite);
+        Thread.sleep(4000);
+        js.executeScript("var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }");
+        WebElement editBtn = driver.findElement(By.xpath(
+                "//a[contains(@title,'Edit')] | //*[contains(@class,'fa-edit')]/ancestor::*[self::a or self::button][1] | //*[contains(@class,'fa-edit')]"));
+        js.executeScript("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", editBtn);
+        Thread.sleep(2000);
         js.executeScript("arguments[0].scrollIntoView();", fieldsuperior);
         sel.click("",fieldsuperior);
         Thread.sleep(2000);

@@ -10,4 +10,9 @@ public class DataDashboardStepDefinition {
     public void click_on_Data_Dashboard_menu_and_verify() throws InterruptedException {
         data.clickOnDataDashboard();
     }
+
+    @Given("Open each Data Dashboard menu and click Download")
+    public void open_each_Data_Dashboard_menu_and_click_Download() throws InterruptedException {
+        data.openEachMenuAndDownload();
+    }
 }

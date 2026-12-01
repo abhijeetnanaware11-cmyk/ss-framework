@@ -32,7 +32,7 @@ Feature: Videos List Page
     Given Click on Add New Video Button and Confirm
 
 
-  @SS038 @SilkSignalVideos
+  @SS038 @SkillSignalVideos
   Scenario:SilkSignalVideos
     Given Click on SilkSignal videos tab and confirm
 

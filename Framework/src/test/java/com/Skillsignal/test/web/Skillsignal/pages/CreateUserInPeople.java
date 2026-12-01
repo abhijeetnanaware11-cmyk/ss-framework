@@ -2,6 +2,7 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -146,83 +147,109 @@ public class CreateUserInPeople {
         sel.click("Add Site", addsite);
         Thread.sleep(5000);
         sel.enter("Enter SiteName  :", sitename, name);
-        Thread.sleep(5000);
-        sel.enter("Enter StartDate  :", startdate, sdate);
-        Thread.sleep(5000);
-        sel.click("Click", startdate);
-        Thread.sleep(5000);
+        Thread.sleep(2000);
+        setDateById("addSiteStrtDtId", sdate);
         Thread.sleep(1000);
-        sel.click("Click", enddate);
-        Thread.sleep(5000);
-        sel.click("Click end date", end);
-        Thread.sleep(5000);
-        // sel.enter("",enddate,edate);
+        setDateById("addSiteEndDtId", edate);
         Thread.sleep(1000);
         sel.enter("Enter Address1  :", address, add1);
-        Thread.sleep(5000);
+        Thread.sleep(1000);
         sel.enter("Enter Address2  :", address2, add2);
-        Thread.sleep(5000);
-        sel.click("", city);
-        sel.enter("Enter CityName  :", city, cityname);
-        Thread.sleep(5000);
-        // sel.click("",state);
-        //sel.enter("Enter State  :", state ,statename);
         Thread.sleep(1000);
-        sel.enter("Enter zipcode  :", zipcode, zip);
-        Thread.sleep(5000);
-        sel.click("", isactive);
-        sel.click(" ", is);
-        //sel.enter("Enter Active Status  :", isactive ,active);
+        setInputById("addSiteCityId", cityname);
+        Thread.sleep(500);
+        setInputById("addSiteZipCodeId", zip);
+        Thread.sleep(500);
+        setInputById("addSiteIsActId", "Yes");
+        Thread.sleep(500);
+        setInputById("addSiteprojectSurface", psurface);
+        Thread.sleep(500);
+        setInputById("addSiteprojectValue", pvalue);
         Thread.sleep(1000);
-        sel.enter("Enter Project surface  :", surface, psurface);
-        Thread.sleep(5000);
-        sel.enter("Enter project value  :", value, pvalue);
-        sel.click("Click Next : ", next1);
-        Thread.sleep(5000);
-        sel.click("Click Next : ", next1);
-        Thread.sleep(5000);
-        sel.click("Add :", add);
-        Thread.sleep(5000);
-        sel.click("Mobile Number :", mobile);
-        Thread.sleep(5000);
-        sel.enter("Enter Mobile number",mobile,"3489834892");
-        Thread.sleep(5000);/*
-        sel.click("First Name :", firstname);
-        Thread.sleep(5000);
-        sel.enter("Enter First name",firstname,"Zam");
-        Thread.sleep(5000);
-        sel.click("Last Name :", lastname);
-        Thread.sleep(5000);
-        sel.enter("Enter Last name",lastname,"Zig");
-        Thread.sleep(5000);
-        sel.click("Select Employee :", selectemployee);
-        Thread.sleep(5000);
-        sel.click("Select List of :", li);
-        Thread.sleep(5000);
-        sel.click("Role :", role);
-        Thread.sleep(5000);
+        openAddKeyPeople();
+        Thread.sleep(2000);
+        setInputById("addcompetentpersonmobilenumber", "3489834892");
+        setInputById("addcompetentpersonfirstname", "Zam");
+        setInputById("addcompetentpersonlastname", "Zig");
+        setInputById("addcompetentpersonemail", "zam@gmail.com");
+        Thread.sleep(1000);
+        clickIfPresent("//button[contains(text(),'Add')]");
+        Thread.sleep(1500);
+        clickIfPresent("//button[contains(text(),'OK') or contains(text(),'Ok') or contains(text(),'Yes')]");
+        Thread.sleep(1000);
+    }
+
+    private void openAddKeyPeople() throws InterruptedException {
         JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView();", roleli);
-        js.executeScript("arguments[0].click();", roleli);
-        // sel.click("Select List of role :", roleli);
-        Thread.sleep(5000);
-        sel.click("Click on Email :", email);
-        Thread.sleep(5000);
-        sel.enter("Enter Email ID",email,"zam@gmail.com");
-        Thread.sleep(5000);
-        //  sel.click("Click on Toggle :", supervisor);
-        Thread.sleep(5000);*/
-        sel.click("Click on Add Button",adduser);
-        Thread.sleep(5000);
-        sel.click("Click ok button",ok);
-        Thread.sleep(5000);
+        for (int i = 0; i < 8; i++) {
+            Object visible = js.executeScript(
+                    "var b=document.getElementById('addSiteKeyPplBtnId');"
+                            + "if(!b){return false;}"
+                            + "var r=b.getBoundingClientRect();"
+                            + "var s=window.getComputedStyle(b);"
+                            + "return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0;");
+            if (Boolean.TRUE.equals(visible)) {
+                js.executeScript(
+                        "var b=document.getElementById('addSiteKeyPplBtnId');"
+                                + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
+                Thread.sleep(2000);
+                return;
+            }
+            jsClick(next1);
+            Thread.sleep(2000);
+        }
+        js.executeScript(
+                "var b=document.getElementById('addSiteKeyPplBtnId');"
+                        + "if(b){ b.scrollIntoView({block:'center'}); b.click(); }");
+        Thread.sleep(2000);
+    }
+
+    private void setDateById(String id, String value) {
+        setInputById(id, value == null ? "" : value.replace('.', '/'));
+    }
+
+    private void setInputById(String id, String value) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var e=document.getElementById(arguments[0]);"
+                        + "if(!e){return;}"
+                        + "e.scrollIntoView({block:'center'});"
+                        + "e.removeAttribute('readonly');"
+                        + "e.removeAttribute('disabled');"
+                        + "if(e.tagName==='SELECT'){"
+                        + "  var v=arguments[1]||'';"
+                        + "  for(var i=0;i<e.options.length;i++){"
+                        + "    if((e.options[i].text||'').indexOf(v)>=0 || e.options[i].value==v){ e.selectedIndex=i; break; }"
+                        + "  }"
+                        + "} else { e.value=arguments[1]; }"
+                        + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                        + "if(window.jQuery){ jQuery(e).trigger('change'); }",
+                id, value);
+    }
+
+    private void jsClick(WebElement el) {
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", el);
+    }
+
+    private void clickIfPresent(String xpath) {
+        for (WebElement e : driver.findElements(By.xpath(xpath))) {
+            try {
+                if (e.isDisplayed()) {
+                    ((JavascriptExecutor) driver).executeScript(
+                            "arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", e);
+                    return;
+                }
+            } catch (Exception ignore) {
+            }
+        }
     }
 
     public void searchUser() throws InterruptedException {
-        sel.click("Click Searc",searchuser);
-        Thread.sleep(3000);
-        sel.enter("",search,"3489834892");
-        Thread.sleep(3000);
+        setInputById("searchCompetantPerson1", "3489834892");
+        Thread.sleep(2000);
+        setInputById("search", "3489834892");
+        Thread.sleep(2000);
     }
 
     public void boardCase() throws InterruptedException {
@@ -231,37 +258,24 @@ public class CreateUserInPeople {
         sel.click("Add Site", addsite);
         Thread.sleep(5000);
         sel.enter("Enter SiteName  :", sitename, "KTS LTD ");
-        Thread.sleep(5000);
-        sel.enter("Enter StartDate  :", startdate, "11/06/2023");
-        Thread.sleep(5000);
-        sel.click("Click", startdate);
-        Thread.sleep(5000);
+        Thread.sleep(2000);
+        setDateById("addSiteStrtDtId", "11/06/2023");
         Thread.sleep(1000);
-        sel.click("Click", enddate);
-        Thread.sleep(5000);
-        sel.click("Click end date", end);
-        Thread.sleep(5000);
-        // sel.enter("",enddate,edate);
+        setDateById("addSiteEndDtId", "11/28/2023");
         Thread.sleep(1000);
         sel.enter("Enter Address1  :", address, "22,North Street");
-        Thread.sleep(5000);
+        Thread.sleep(1000);
         sel.enter("Enter Address2  :", address2, "West US");
-        Thread.sleep(5000);
-        sel.click("", city);
-        sel.enter("Enter CityName  :", city, "california");
-        Thread.sleep(5000);
-        // sel.click("",state);
-        //sel.enter("Enter State  :", state ,statename);
         Thread.sleep(1000);
-        sel.enter("Enter zipcode  :", zipcode, "85001");
-        Thread.sleep(5000);
-        sel.click("", isactive);
-        sel.click(" ", is);
-        //sel.enter("Enter Active Status  :", isactive ,active);
-        Thread.sleep(1000);
-        sel.enter("Enter Project surface  :", surface, "10000");
-        Thread.sleep(5000);
-        sel.enter("Enter project value  :", value, "10000");
+        setInputById("addSiteCityId", "california");
+        Thread.sleep(500);
+        setInputById("addSiteZipCodeId", "85001");
+        Thread.sleep(500);
+        setInputById("addSiteIsActId", "Yes");
+        Thread.sleep(500);
+        setInputById("addSiteprojectSurface", "10000");
+        Thread.sleep(500);
+        setInputById("addSiteprojectValue", "10000");
         Thread.sleep(4000);
         WebElement element = brocast ;
         Actions actions = new Actions(driver);

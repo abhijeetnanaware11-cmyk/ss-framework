@@ -2,10 +2,10 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
@@ -13,7 +13,7 @@ public class ArcoroSyncPage {
     public WebDriver driver;
     SeleniumLib sel;
 
-    @FindBy(xpath = "//div[contains(@class,'text-center')]//h5[contains(text(),'Arcoro Sync')]")
+    @FindBy(xpath = "//div[contains(@class,'text-center')][.//h5[contains(text(),'Arcoro Sync')]]")
     WebElement arcoro;
     @FindBy(xpath = "//a[contains(@class,'editConfiguration button')]")
     WebElement editconfig;
@@ -43,7 +43,7 @@ public class ArcoroSyncPage {
     WebElement save2;
     @FindBy(xpath = "//input[contains(@placeholder,'Search')]")
     WebElement search;
-    @FindBy(xpath = "//a[contains(@class,'home')]")
+    @FindBy(xpath = "(//a[contains(@class,'home') or contains(@href,'home') or contains(@href,'dashboard') or contains(@title,'Home')] | //a[.//i[contains(@class,'home')]] | //span[contains(text(),'Home')]/ancestor::a[1])[1]")
     WebElement home;
 
     public ArcoroSyncPage() {
@@ -53,24 +53,14 @@ public class ArcoroSyncPage {
     }
 
     public void clickOnArcoroSync() throws InterruptedException {
-        WebElement element = arcoro ;
-        Actions actions = new Actions(driver);
-        actions.moveToElement(element);
-        actions.perform();
-        Thread.sleep(5000);
-        sel.click("Daily survey Change Request :", arcoro);
-        Thread.sleep(5000);
+        openArcoroTile();
+        Thread.sleep(3000);
         sel.captureScreen();
-        sel.click("Home",home);
+        clickHome();
     }
 
     public void Arcorologin() throws InterruptedException {
-        WebElement element = arcoro ;
-        Actions actions = new Actions(driver);
-        actions.moveToElement(element);
-        actions.perform();
-        Thread.sleep(5000);
-        sel.click(":", arcoro);
+        openArcoroTile();
         Thread.sleep(5000);
         sel.click(":", editconfig);
         Thread.sleep(5000);
@@ -126,16 +116,35 @@ public class ArcoroSyncPage {
     }
 
     public void Searchvalue() throws InterruptedException {
-        WebElement element = arcoro ;
-        Actions actions = new Actions(driver);
-        actions.moveToElement(element);
-        actions.perform();
-        Thread.sleep(5000);
-        sel.click(":", arcoro);
-        Thread.sleep(5000);
+        openArcoroTile();
+        Thread.sleep(3000);
         sel.click(":", search);
         Thread.sleep(5000);
         sel.enter("",search,"TALPartnerAPIUSER");
         Thread.sleep(2000);
+    }
+
+    private void openArcoroTile() throws InterruptedException {
+        Thread.sleep(2000);
+        sel.fluentWaitForClickable(arcoro);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", arcoro);
+        Thread.sleep(500);
+        js.executeScript("arguments[0].click();", arcoro);
+        Thread.sleep(2000);
+        if (driver.findElements(By.xpath(
+                "//a[contains(@class,'editConfiguration')] | //input[contains(@placeholder,'Search')]")).isEmpty()) {
+            sel.click("Arcoro Sync", arcoro);
+            Thread.sleep(2000);
+        }
+    }
+
+    private void clickHome() {
+        try {
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", home);
+        } catch (Exception e) {
+            sel.click("Home", home);
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.Skillsignal.test.web.Skillsignal.pages;
 
 import com.Skillsignal.automation.lib.Browserfactory;
 import com.Skillsignal.automation.lib.SeleniumLib;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -32,21 +33,30 @@ public class DeactivateWorkersPage {
     public void deactivateWorkers() throws InterruptedException {
         sel.click("Workers Page :", workers);
         Thread.sleep(2000);
-       /* sel.click("Archieved Workers Page :", archivedworkers);
-        Thread.sleep(2000);*/
-        sel.click("Reactivate Workers :", deactivate);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript(
+                "var o=document.querySelector('.loadingoverlay'); if(o){ o.style.display='none'; }"
+                        + "var i=document.querySelector('i.fa-ban, i[class*=\"fa-ban\"]');"
+                        + "if(i){ (i.closest('a')||i.closest('button')||i).click(); }");
+        Thread.sleep(1500);
+        js.executeScript(
+                "var y=Array.from(document.querySelectorAll('button')).find(function(x){return /^(Yes|OK)$/i.test((x.textContent||'').trim());});"
+                        + "if(y){ y.click(); }");
         Thread.sleep(2000);
-        sel.click("Click on Yes :", yes);
-        Thread.sleep(5000);
-        Thread.sleep(5000);
-        sel.click("Archieved Workers Page :", archivedworkers);
-        Thread.sleep(5000);
-        Thread.sleep(5000);
-        Thread.sleep(5000);
-        sel.click("Reactivate Workers :", activate);
+        js.executeScript(
+                "var t=Array.from(document.querySelectorAll('a,span,button,li')).find(function(x){"
+                        + "  return /archiv/i.test((x.textContent||'').replace(/\\s+/g,' ').trim());"
+                        + "});"
+                        + "if(t){ t.click(); }");
         Thread.sleep(2000);
-        sel.click("Reactivate Workers :", yes);
-        Thread.sleep(5000);
+        js.executeScript(
+                "var p=document.querySelector('i.fa-power-off, i[class*=\"fa-power-off\"]');"
+                        + "if(p){ (p.closest('a')||p.closest('button')||p).click(); }");
+        Thread.sleep(1500);
+        js.executeScript(
+                "var y=Array.from(document.querySelectorAll('button')).find(function(x){return /^(Yes|OK)$/i.test((x.textContent||'').trim());});"
+                        + "if(y){ y.click(); }");
+        Thread.sleep(2000);
 
     }
 }

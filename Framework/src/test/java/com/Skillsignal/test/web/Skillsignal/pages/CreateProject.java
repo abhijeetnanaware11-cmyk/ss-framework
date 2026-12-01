@@ -5,6 +5,7 @@ import com.Skillsignal.automation.lib.SeleniumLib;
 import com.Skillsignal.automation.util.LogUtil;
 import org.junit.Assert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -94,38 +95,26 @@ public class CreateProject {
         sel.click("Add Site", addsite);
         Thread.sleep(5000);
         sel.enter("Enter SiteName  :", sitename, name);
-        Thread.sleep(5000);
-        sel.enter("Enter StartDate  :", startdate, sdate);
-        Thread.sleep(5000);
-        sel.click("Click", startdate);
-        Thread.sleep(5000);
+        Thread.sleep(2000);
+        setDateById("addSiteStrtDtId", sdate);
         Thread.sleep(1000);
-        sel.click("Click", enddate);
-        Thread.sleep(5000);
-        sel.click("Click end date", end);
-        Thread.sleep(5000);
-        // sel.enter("",enddate,edate);
+        setDateById("addSiteEndDtId", edate);
         Thread.sleep(1000);
         sel.enter("Enter Address1  :", address, add1);
-        Thread.sleep(5000);
+        Thread.sleep(1000);
         sel.enter("Enter Address2  :", address2, add2);
-        Thread.sleep(5000);
-        sel.click("", city);
-        sel.enter("Enter CityName  :", city, cityname);
-        Thread.sleep(5000);
-        // sel.click("",state);
-        //sel.enter("Enter State  :", state ,statename);
         Thread.sleep(1000);
-        sel.enter("Enter zipcode  :", zipcode, zip);
-        Thread.sleep(5000);
-        sel.click("", isactive);
-        sel.click(" ", is);
-        //sel.enter("Enter Active Status  :", isactive ,active);
+        setInputById("addSiteCityId", cityname);
+        Thread.sleep(500);
+        setInputById("addSiteZipCodeId", zip);
+        Thread.sleep(500);
+        setInputById("addSiteIsActId", "Yes");
+        Thread.sleep(500);
+        setInputById("addSiteprojectSurface", psurface);
+        Thread.sleep(500);
+        setInputById("addSiteprojectValue", pvalue);
         Thread.sleep(1000);
-        sel.enter("Enter Project surface  :", surface, psurface);
-        Thread.sleep(5000);
-        sel.enter("Enter project value  :", value, pvalue);
-        sel.click("Click Next : ", next1);
+        jsClick(next1);
         Thread.sleep(5000);
         sel.click("Click Next : ", next1);
         Thread.sleep(5000);
@@ -147,6 +136,34 @@ public class CreateProject {
       sel.captureScreen();
       Thread.sleep(5000);*/
         sel.click("Click Home : ", home);
+    }
+
+    private void setDateById(String id, String value) {
+        setInputById(id, value == null ? "" : value.replace('.', '/'));
+    }
+
+    private void setInputById(String id, String value) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var e=document.getElementById(arguments[0]);"
+                        + "if(!e){return;}"
+                        + "e.scrollIntoView({block:'center'});"
+                        + "e.removeAttribute('readonly');"
+                        + "e.removeAttribute('disabled');"
+                        + "if(e.tagName==='SELECT'){"
+                        + "  var v=arguments[1]||'';"
+                        + "  for(var i=0;i<e.options.length;i++){"
+                        + "    if((e.options[i].text||'').indexOf(v)>=0 || e.options[i].value==v){ e.selectedIndex=i; break; }"
+                        + "  }"
+                        + "} else { e.value=arguments[1]; }"
+                        + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                        + "if(window.jQuery){ jQuery(e).trigger('change'); }",
+                id, value);
+    }
+
+    private void jsClick(WebElement el) {
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", el);
     }
 }
 

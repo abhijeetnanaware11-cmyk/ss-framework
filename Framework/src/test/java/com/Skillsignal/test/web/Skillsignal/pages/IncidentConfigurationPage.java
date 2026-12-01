@@ -46,10 +46,10 @@ public class IncidentConfigurationPage {
         sel.click("Click on Configuration",config);
         Thread.sleep(2000);
 
-         }
+    }
     public void verifyConfigurationPage() throws InterruptedException {
         String URL = driver.getCurrentUrl();
-        Assert.assertEquals(URL, "https://stress.skillsignal.com:8443/SkillSignal/view/employer/incidentConfiguration" );
+        Assert.assertTrue("Incident configuration URL: " + URL, URL.contains("/incidentConfiguration"));
         sel.captureScreen();
         sel.click("Home Page :", home);
         Thread.sleep(2000);
@@ -57,24 +57,21 @@ public class IncidentConfigurationPage {
 
     public void editConfiguration() throws InterruptedException {
         incidentconfiguration();
-        sel.click("",plus1);
-        Thread.sleep(4000);
-        sel.click("",txt1);
-        sel.enter("",txt1,"9327820470");
-        Thread.sleep(3000);
-        sel.click("",plus2);
-        Thread.sleep(4000);
-        sel.click("",txt2);
-        sel.enter("",txt2,"9327820470");
-        Thread.sleep(3000);
         JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView();", plus3);
-        Thread.sleep(5000);
-        js.executeScript("arguments[0].click();", plus3);
-    //    sel.click("",plus3);
-        Thread.sleep(4000);
-        sel.click("",txt3);
-        sel.enter("",txt3,"9327820470");
+        js.executeScript(
+                "var fill = function(id, val) {"
+                        + "  var el = document.getElementById(id);"
+                        + "  if (!el) { return; }"
+                        + "  el.scrollIntoView({block:'center'});"
+                        + "  el.value = val;"
+                        + "  el.dispatchEvent(new Event('input', {bubbles:true}));"
+                        + "  el.dispatchEvent(new Event('change', {bubbles:true}));"
+                        + "};"
+                        + "fill('verification-1-1-number', '9327820470');"
+                        + "fill('approve-1-1-number', '9327820470');");
+        Thread.sleep(1000);
+        WebElement update = driver.findElement(org.openqa.selenium.By.id("update-btn"));
+        js.executeScript("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", update);
         Thread.sleep(3000);
         sel.captureScreen();
     }

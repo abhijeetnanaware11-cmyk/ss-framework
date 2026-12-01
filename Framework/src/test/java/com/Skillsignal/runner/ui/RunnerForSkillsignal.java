@@ -6,7 +6,7 @@ import io.cucumber.testng.CucumberOptions;
         features = "src/test/resources/features",
         glue = {"com.Skillsignal.test.common", "com.Skillsignal.test.web.Skillsignal.stepdefinitions", "com.Skillsignal.hooks"},
         plugin = {"com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"},
-        tags = {"@SS001"},
+        tags = {"@Arcoro"},
         monochrome = true,strict = true
         //publish = true
 )

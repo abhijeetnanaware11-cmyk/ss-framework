@@ -1,4 +1,4 @@
-@FromBuilder
+@FormBuilder
 Feature: BuildersAndLibrary List Page
 
   Background:
@@ -7,7 +7,7 @@ Feature: BuildersAndLibrary List Page
     Given login into the Skillsignal Application
 
 
-  @SS009 @FromBuildersAndLibrary
+  @SS009 @FormBuildersAndLibrary
   Scenario:Verify BuildersAndLibrary
     Given Click on BuildersAndLibrary page
     And Verify BuildersAndLibrary page
