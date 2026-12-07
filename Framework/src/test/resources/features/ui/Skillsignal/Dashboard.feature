@@ -11,5 +11,36 @@ Feature: Data Dashboard
     Given Click on Data Dashboard menu and verify
 
   @DB002
-  Scenario: Open each dashboard menu and click Download
-    Given Open each Data Dashboard menu and click Download
+  Scenario: Executive Summary
+    Given Click on Data Dashboard menu and verify
+    And Click Executive Summary and Download
+
+  @DB003
+  Scenario: Executive Projects
+    Given Click on Data Dashboard menu and verify
+    And Click Executive Projects and Download
+
+  @DB004
+  Scenario: Executive Subs
+    Given Click on Data Dashboard menu and verify
+    And Click Executive Subs and Download
+
+  @DB005
+  Scenario: Daily Highlights
+    Given Click on Data Dashboard menu and verify
+    And Click Daily Highlights select All Project dates and VIEW
+
+  @DB006
+  Scenario: Project Tracker
+    Given Click on Data Dashboard menu and verify
+    And Click Project Tracker select dates and VIEW
+
+  @DB007
+  Scenario: Inspections
+    Given Click on Data Dashboard menu and verify
+    And Click Inspections select All dates and VIEW
+
+  @DB008
+  Scenario: Observations
+    Given Click on Data Dashboard menu and verify
+    And Click Observations and Download

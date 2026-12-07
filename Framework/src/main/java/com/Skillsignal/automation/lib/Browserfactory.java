@@ -24,6 +24,7 @@ public class Browserfactory {
             ChromeOptions options = new ChromeOptions();
             options.addArguments("--remote-allow-origins=*");
             options.addArguments("--disable-gpu");
+            options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--force-device-scale-factor=1");
             WebDriverManager.chromedriver().clearResolutionCache().setup();
             driver = new ChromeDriver(options);
@@ -42,8 +43,15 @@ public class Browserfactory {
         LogUtil.info("Application URL : "+ config.getApplicationUrl());
     }
 
-    public void closeapp() throws InterruptedException {
-        driver.close();
+    public void closeapp() {
+        try {
+            if (driver != null) {
+                driver.quit();
+            }
+        } catch (Exception ignored) {
+        } finally {
+            driver = null;
+        }
     }
 
 }

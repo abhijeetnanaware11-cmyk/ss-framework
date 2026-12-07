@@ -74,8 +74,9 @@ public class LoginPage {
 
     public boolean login() throws InterruptedException {
         username("9762720676");
-        password("12345");
+        password("123456");
         clickbutton();
+        Thread.sleep(4000);
         return verifyLogin();
     }
 

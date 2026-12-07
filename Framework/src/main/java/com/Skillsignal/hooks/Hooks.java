@@ -60,10 +60,13 @@ public class Hooks extends Browserfactory  {
     }
 
     @After
-    public void cleanup(Scenario scenario) throws InterruptedException {
-        if (UI_OR_API.equalsIgnoreCase("UI")) {
-            addScreenshot(scenario);
-            closeapp();
+    public void cleanup(Scenario scenario) {
+        try {
+            if (UI_OR_API != null && UI_OR_API.equalsIgnoreCase("UI")) {
+                addScreenshot(scenario);
+                closeapp();
+            }
+        } catch (Exception ignored) {
         }
     }
 

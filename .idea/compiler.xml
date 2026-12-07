@@ -7,8 +7,9 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="CarePoint-framwork" />
-        <module name="CarePoint-framwork - Copy" />
         <module name="SSs-framwork" />
+        <module name="CarePoint-framwork - Copy" />
+        <module name="SS-framwork" />
       </profile>
     </annotationProcessing>
   </component>
