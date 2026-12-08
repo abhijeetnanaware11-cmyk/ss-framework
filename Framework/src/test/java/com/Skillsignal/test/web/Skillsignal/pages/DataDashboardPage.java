@@ -63,13 +63,13 @@ public class DataDashboardPage {
 
     public void clickOnDataDashboard() throws InterruptedException {
         js.executeScript("arguments[0].click();", dataDashboardTile);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         sel.captureScreen();
     }
 
     public void openExecutiveSummaryAndDownload() throws InterruptedException {
         js.executeScript("arguments[0].click();", executiveSummary);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         try {
             js.executeScript("arguments[0].click();", download);
         } catch (Exception ignored) {
@@ -80,7 +80,7 @@ public class DataDashboardPage {
 
     public void openExecutiveProjectsAndDownload() throws InterruptedException {
         js.executeScript("arguments[0].click();", executiveProjects);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         try {
             js.executeScript("arguments[0].click();", download);
         } catch (Exception ignored) {
@@ -91,7 +91,7 @@ public class DataDashboardPage {
 
     public void openExecutiveSubsAndDownload() throws InterruptedException {
         js.executeScript("arguments[0].click();", executiveSubs);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         try {
             js.executeScript("arguments[0].click();", download);
         } catch (Exception ignored) {
@@ -102,7 +102,7 @@ public class DataDashboardPage {
 
     public void openDailyHighlightsAndView() throws InterruptedException {
         js.executeScript("arguments[0].click();", dailyHighlights);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         try {
             js.executeScript("arguments[0].click();", allProject);
             Thread.sleep(1000);
@@ -127,13 +127,13 @@ public class DataDashboardPage {
         }
         Thread.sleep(1000);
         js.executeScript("arguments[0].click();", view);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         sel.captureScreen();
     }
 
     public void openProjectTrackerAndView() throws InterruptedException {
         js.executeScript("arguments[0].click();", projectTracker);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         String fromDate = LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
         String toDate = LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
         List<WebElement> boxes = driver.findElements(By.xpath("//input[@type='text' or @type='date']"));
@@ -151,13 +151,13 @@ public class DataDashboardPage {
         }
         Thread.sleep(1000);
         js.executeScript("arguments[0].click();", view);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         sel.captureScreen();
     }
 
     public void openInspectionsAndView() throws InterruptedException {
         js.executeScript("arguments[0].click();", inspections);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
 
         String projectName = "20Testplan";
         js.executeScript(
@@ -263,18 +263,46 @@ public class DataDashboardPage {
         Thread.sleep(1500);
 
         js.executeScript("arguments[0].click();", view);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         sel.captureScreen();
     }
 
     public void openObservationsAndDownload() throws InterruptedException {
         js.executeScript("arguments[0].click();", observations);
-        Thread.sleep(4000);
+        waitUntilDashboardLoaded();
         try {
             js.executeScript("arguments[0].click();", download);
         } catch (Exception ignored) {
         }
         Thread.sleep(1500);
         sel.captureScreen();
+    }
+
+    private void waitUntilDashboardLoaded() throws InterruptedException {
+        Thread.sleep(2000);
+        long stopAt = System.currentTimeMillis() + 90000;
+        while (System.currentTimeMillis() < stopAt) {
+            boolean overlayOn = false;
+            try {
+                overlayOn = Boolean.TRUE.equals(js.executeScript(
+                        "var o=document.querySelector('.loadingoverlay, .loading, [class*=\"loadingoverlay\"]');"
+                                + "if(!o){ return false; }"
+                                + "var s=window.getComputedStyle(o);"
+                                + "return s.display!=='none' && s.visibility!=='hidden';"));
+            } catch (Exception ignored) {
+            }
+            boolean stillEmpty = false;
+            try {
+                String pageText = driver.findElement(By.tagName("body")).getText();
+                stillEmpty = pageText != null && pageText.contains("Click on view button to generate dashboard");
+            } catch (Exception ignored) {
+            }
+            if (!overlayOn && !stillEmpty) {
+                Thread.sleep(3000);
+                return;
+            }
+            Thread.sleep(1000);
+        }
+        Thread.sleep(5000);
     }
 }
