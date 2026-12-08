@@ -17,7 +17,7 @@ import org.junit.runner.RunWith;
                 "com.Skillsignal.hooks"
         },
         plugin = {"com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"},
-       tags = "@dashboard",
+       tags = "@observations",
         monochrome = true,
         strict = true
 )
