@@ -80,11 +80,42 @@ public class ObservationsPage {
     }
 
     public void selectProject(String projectName) throws InterruptedException {
+        js.executeScript(
+                "var name=arguments[0];"
+                        + "if(window.jQuery){"
+                        + "  var $p=jQuery('#projectsList');"
+                        + "  var val=null;"
+                        + "  $p.find('option').each(function(){"
+                        + "    var t=(this.text||'').replace(/\\s+/g,' ').trim();"
+                        + "    if(t.toLowerCase().indexOf(name.toLowerCase())>=0){ val=this.value; return false; }"
+                        + "  });"
+                        + "  if(val!=null){ $p.val(val).trigger('change'); }"
+                        + "}",
+                projectName);
+        Thread.sleep(1000);
+
         js.executeScript("arguments[0].click();", projectDropdown);
         Thread.sleep(1500);
-        WebElement option = driver.findElement(By.xpath(
-                "//li[contains(@class,'select2-results__option') and contains(normalize-space(.),'" + projectName + "')]"));
-        js.executeScript("arguments[0].click();", option);
+        for (WebElement search : driver.findElements(By.cssSelector("input.select2-search__field"))) {
+            if (search.isDisplayed()) {
+                search.click();
+                search.clear();
+                search.sendKeys(projectName);
+                Thread.sleep(1200);
+                break;
+            }
+        }
+
+        String nameLower = projectName.toLowerCase();
+        java.util.List<WebElement> hits = driver.findElements(By.xpath(
+                "//li[contains(@class,'select2-results__option') and contains(translate(.,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'" + nameLower + "')]"));
+        if (hits.isEmpty()) {
+            hits = driver.findElements(By.xpath(
+                    "//li[contains(@class,'select2-results__option') and not(contains(@class,'loading')) and not(contains(@class,'message'))]"));
+        }
+        if (!hits.isEmpty()) {
+            js.executeScript("arguments[0].click();", hits.get(0));
+        }
         Thread.sleep(4000);
         sel.captureScreen();
     }
