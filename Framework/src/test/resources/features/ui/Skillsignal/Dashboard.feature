@@ -26,7 +26,7 @@ Feature: Data Dashboard
     And Click Executive Subs and Download
 
   @DB005
-  Scenario: Daily Highlights
+  Scenario: Daily Highlights Dashboard
     Given Click on Data Dashboard menu and verify
     And Click Daily Highlights select All Project dates and VIEW
 
@@ -36,11 +36,11 @@ Feature: Data Dashboard
     And Click Project Tracker select dates and VIEW
 
   @DB007
-  Scenario: Inspections
+  Scenario: Inspections Dashboard
     Given Click on Data Dashboard menu and verify
     And Click Inspections select All dates and VIEW
 
   @DB008
-  Scenario: Observations
+  Scenario: Observations Dashboard
     Given Click on Data Dashboard menu and verify
     And Click Observations and Download
