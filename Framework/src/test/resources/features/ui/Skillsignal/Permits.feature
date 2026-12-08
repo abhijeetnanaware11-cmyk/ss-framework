@@ -5,34 +5,50 @@ Feature: Permits
     Given Invoke the browser
     Given Open SkillSignal application
     Given login into the Skillsignal Application
+    And Click on Permits menu and verify
 
-  @pr01
-  Scenario: Verify Permits Module page opens
-    Given Click on Permits and verify
+  @pm01
+  Scenario: Verify Permits landing page buttons
+    Then Verify Permits landing page buttons are displayed
 
-  @pr02
-  Scenario: Verify Radio button enable disable
-    Given Click on Radio button Disable and Enable
-    And Click on Radio button and verify
+  @pm02
+  Scenario: Verify Add New Permit popup opens
+    Given Click on Add New Permit button
+    Then Verify Add New Permit popup fields
 
-  @pr03
-  Scenario: Verify generate report popup and select project from dropdown
-    Given Click on Worker Requirements menu and verify
-    And Click on Save button and verify
-    And Click on Generate Report and verify
-    And Verify dropdown list and select
+  @pm03
+  Scenario: Add a new permit
+    Given Click on Add New Permit button
+    And Enter new permit details and click on Add
 
-  @wr04
-  Scenario: Verify project name in generate report popup
-    Given Click on Worker Requirements menu and verify
-    And Click on Save button and verify
-    And Click on Generate Report and verify
-    And Click on project name and verify
+  @pm04
+  Scenario: Verify filter panel opens
+    Given Click on Filter icon
+    Then Verify filter panel is displayed
 
-  @wr05
-  Scenario: Verify attendance download
-    Given Click on Worker Requirements menu and verify
-    And Click on Save button and verify
-    And Click on Generate Report and verify
-    And Verify dropdown list and select
-    And Download attendance on download button
+  @pm05
+  Scenario: Verify Exclude Expired Permits toggle
+    Given Click on Exclude Expired Permits toggle
+
+  @pm06
+  Scenario: Verify Select All permits
+    Given Click on Select All checkbox
+
+  @pm07
+  Scenario: Verify Create Report using Select All
+    Given Click on Select All checkbox
+    And Click on Create Report button
+
+
+#  @permits_e2e
+#  Scenario: Verify complete Permits module functionality
+#    Given Click on Permits menu and verify
+#    Then Verify Permits landing page buttons are displayed
+#    And Click on Add New Permit button
+#    And Verify Add New Permit popup fields
+#    And Enter new permit details and click on Add
+#    And Click on Exclude Expired Permits toggle
+#    And Click on Select All checkbox
+#    And Click on Create Report button
+#    And Click on Filter icon
+#    And Verify filter panel is displayed
